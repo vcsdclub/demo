@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>One Semicolon: RCE demo | VCSD Club</title>
   <meta name="description" content="One line of code, one semicolon, and someone else is running commands on your server. A hands-on, 100% simulated command injection challenge.">
-  <meta name="theme-color" content="#0b6e6e">
+  <meta name="theme-color" content="#e6e6e6">
   <meta property="og:title" content="One Semicolon: an RCE challenge">
   <meta property="og:description" content="Break a (fake) server with one semicolon, then learn how to fix it.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -19,141 +19,121 @@
 <body>
 <a class="skip-link" href="#challenge">Skip to the challenge</a>
 
-<main class="desktop" id="main">
+<header class="topbar">
+  <a href="https://vcsdclub.org/">VCSD Club</a>
+  <span aria-hidden="true">/</span>
+  <a href="/">demos</a>
+  <span aria-hidden="true">/</span>
+  <span>rce</span>
+</header>
 
-  <!-- 0. Hook -->
-  <section class="window hero" aria-labelledby="hero-title">
-    <div class="titlebar"><p class="titlebar-text">one_semicolon.exe</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-    <div class="window-body">
-      <p class="kicker">VCSD Club security demo #1 · command injection → RCE</p>
-      <h1 id="hero-title">One line of code. One semicolon.</h1>
-      <p class="lede"><strong>…and someone else is running commands on your server.</strong></p>
-      <p>Meet <strong>Ping-o-Matic 3000</strong>, a totally harmless "is this server up?" page. You type a hostname, it runs <code>ping</code> on its server and tells you if the host answered. The catch? The server builds that ping command by gluing <em>your text</em> onto a string and handing it to the shell.</p>
-      <pre class="code hero-code" aria-label="The vulnerable server code"><span class="ln">host = request.args[<span class="str">"host"</span>]</span><span class="ln">os.system(<span class="str">"ping -c 1 "</span> <span class="bad-op">+</span> host)   <span class="cm"># 😬</span></span></pre>
-      <div class="hero-actions">
-        <a class="btn btn-big btn-primary" href="#challenge">Start hacking ▸</a>
-        <a class="btn btn-big" href="#watch">Just show me</a>
-      </div>
-      <p class="sim-note"><span class="badge">100% simulated</span> Nothing here touches a real server. The "server", "shell" and files are fake, made up in your browser.</p>
-    </div>
+<main class="page" id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="kicker">Security demo #1 · command injection</p>
+    <h1 id="hero-title">One line of code. One semicolon.</h1>
+    <p class="lede">…and someone else is running commands on your server.</p>
+    <p>Ping-o-Matic is a harmless "is this server up?" page. You type a hostname, and the server runs <code>ping</code> on it. The catch is <em>how</em> it builds that command:</p>
+    <pre class="code"><span class="ln">host = request.args[<span class="str">"host"</span>]</span><span class="ln">os.system(<span class="str">"ping -c 1 "</span> <span class="bad-op">+</span> host)</span></pre>
+    <p class="hero-actions">
+      <a class="btn btn-primary" href="#challenge">Try to break it ↓</a>
+      <a href="#watch">or watch it step by step</a>
+    </p>
+    <p class="muted small">100% simulated. There's no real server. Every "file" and "command" is fake text in your browser.</p>
   </section>
 
-  <!-- 1. Challenge -->
+  <!-- Challenge -->
   <section class="window" id="challenge" aria-labelledby="challenge-title" tabindex="-1">
-    <div class="titlebar"><p class="titlebar-text">challenge.exe</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+    <div class="titlebar"><h2 class="titlebar-text" id="challenge-title">Ping-o-Matic 3000</h2><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
     <div class="window-body">
-      <h2 id="challenge-title">Challenge mode</h2>
-      <p>Seven missions, unlocked in order. You're the attacker. The only weapon you get is the host box.</p>
 
-      <ol class="mission-track" id="mission-track" aria-label="Mission progress"></ol>
-
-      <article class="mission-card pane" id="mission-card" aria-live="polite">
-        <p class="mission-num" id="mission-num"></p>
-        <h3 id="mission-title"></h3>
-        <p id="mission-goal"></p>
-        <p class="mission-warning" id="mission-warning" hidden></p>
+      <div class="mission" id="mission-card" aria-live="polite">
+        <div class="mission-head">
+          <p class="mission-num" id="mission-num"></p>
+          <ol class="pips" id="mission-track" aria-label="Mission progress"></ol>
+        </div>
+        <h3 class="mission-title" id="mission-title"></h3>
+        <p class="mission-goal" id="mission-goal"></p>
+        <p class="callout callout-warn" id="mission-warning" hidden></p>
         <p class="trick-progress" id="trick-progress" hidden></p>
         <div class="hints" id="hints"></div>
-      </article>
-
-      <div class="race-banner" id="race-banner" hidden>
-        <p><strong>🏁 First to the flag?</strong> Shout it out, or post it in Discord!</p>
       </div>
 
-      <div class="mode-row">
+      <p class="callout callout-race" id="race-banner" hidden><strong>First to the flag?</strong> Shout it out, or post it in Discord.</p>
+
+      <div class="mode-row" id="challenge-mode-row" hidden>
         <fieldset class="toggle" id="challenge-mode">
-          <legend>Server code:</legend>
+          <legend>Server code</legend>
           <label class="vuln"><input type="radio" name="challenge-mode" value="vulnerable" checked><span>Vulnerable</span></label>
           <label class="fixed"><input type="radio" name="challenge-mode" value="fixed"><span>Fixed</span></label>
         </fieldset>
-        <span class="badge badge-bad" id="filter-badge" hidden>Filter on: blocks ;</span>
       </div>
 
-      <div class="app-grid">
-        <div class="window inner-window">
-          <div class="titlebar"><p class="titlebar-text">Ping-o-Matic 3000: the website</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-          <div class="window-body site">
-            <div class="site-url" aria-hidden="true"><span>🔒</span> pingomatic.example/ping</div>
-            <form id="challenge-form" class="ping-form" autocomplete="off">
-              <label for="challenge-host" class="site-label">Is it up? Enter a host to ping:</label>
-              <input id="challenge-host" class="field host-field" name="host" type="text" inputmode="url"
-                     autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
-                     placeholder="e.g. example.com" aria-describedby="challenge-help">
-              <p id="challenge-help" class="sr-only">Type anything. The server pastes it onto the end of a ping command.</p>
-              <div class="form-actions">
-                <button class="btn btn-big btn-primary" type="submit">Ping</button>
-                <button class="btn btn-big" type="button" id="challenge-clear">Clear</button>
-              </div>
-            </form>
-            <details class="reveal ideas" id="ideas">
-              <summary>Need ideas?</summary>
-              <p class="muted ideas-help">Tap to insert. These are building blocks, not answers.</p>
-              <div class="chips" id="idea-chips"></div>
-            </details>
-            <div class="site-response" aria-labelledby="response-label">
-              <p class="site-label" id="response-label">Server response:</p>
-              <pre class="response-body" id="challenge-response" aria-live="polite">(nothing yet)</pre>
-            </div>
-          </div>
+      <form id="challenge-form" class="ping-form" autocomplete="off">
+        <label for="challenge-host" class="label">Host to ping <span class="badge badge-bad" id="filter-badge" hidden>; is blocked</span></label>
+        <div class="input-row">
+          <input id="challenge-host" class="field host-field" name="host" type="text" inputmode="url"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+                 placeholder="example.com">
+          <button class="btn btn-primary" type="submit">Ping</button>
         </div>
+      </form>
 
-        <div class="window inner-window">
-          <div class="titlebar"><p class="titlebar-text">www-data@ping-o-matic (server shell)</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-          <div class="term challenge-term" id="challenge-term" role="log" aria-label="Server terminal output" tabindex="0"><span class="t-line t-dim"># server log. Every request you send shows up here.</span></div>
+      <details class="ideas" id="ideas">
+        <summary>Need ideas?</summary>
+        <p class="muted small">Tap to insert. Building blocks, not answers. <button class="linkish" type="button" id="challenge-clear">Clear the box</button></p>
+        <div class="chips" id="idea-chips"></div>
+      </details>
+
+      <div class="io">
+        <div>
+          <p class="label" id="response-label">What the website shows you</p>
+          <pre class="response-body" id="challenge-response" aria-labelledby="response-label" aria-live="polite">(nothing yet)</pre>
+        </div>
+        <div>
+          <p class="label" id="term-label">What the server actually ran</p>
+          <div class="term challenge-term" id="challenge-term" role="log" aria-labelledby="term-label" tabindex="0"><span class="t-line t-dim"># every request shows up here</span></div>
         </div>
       </div>
 
-      <details class="reveal server-code">
+      <details class="peek">
         <summary>Peek at the server code</summary>
         <pre class="code" id="challenge-code"></pre>
       </details>
 
-      <section class="recap pane" id="recap" hidden aria-labelledby="recap-title" tabindex="-1">
-        <h3 id="recap-title">Mission report: you pwned Ping-o-Matic</h3>
-        <ol class="recap-list">
-          <li>Used it like a normal person (respect).</li>
-          <li>Snuck <code>whoami</code> in after a <code>;</code> and ran it as <code>www-data</code>.</li>
-          <li>Listed the server's files with <code>ls</code>.</li>
-          <li>Read the database password out of <code>config.py</code>.</li>
-          <li>Captured <code>flag.txt</code>.</li>
-          <li>Walked straight around a "no semicolons" blocklist.</li>
-          <li>Bounced off the real fix, because there was no shell left to trick.</li>
-        </ol>
-        <p><strong>STRIDE letters you hit</strong>:</p>
+      <section class="recap" id="recap" hidden aria-labelledby="recap-title" tabindex="-1">
+        <h3 id="recap-title">Mission report</h3>
+        <p>You used the page normally, ran <code>whoami</code> as <code>www-data</code>, listed the files, stole the database password, captured the flag, walked around a "no semicolons" blocklist, and then bounced off the real fix.</p>
+        <p class="label">STRIDE letters you hit</p>
         <ul class="stride-row" aria-label="STRIDE threat categories">
-          <li class="off"><b>S</b><span>Spoofing: not this time</span></li>
-          <li class="on"><b>T</b><span>Tampering: you rewrote the server's command</span></li>
-          <li class="on"><b>R</b><span>Repudiation: the app never logged who did it</span></li>
-          <li class="on"><b>I</b><span>Info disclosure: passwords, keys, the flag</span></li>
-          <li class="off"><b>D</b><span>Denial of service: you were nice</span></li>
-          <li class="on"><b>E</b><span>Elevation of privilege: "type a hostname" became "run any command"</span></li>
+          <li class="on"><b>T</b> Tampering: you rewrote the server's command</li>
+          <li class="on"><b>E</b> Elevation of privilege: "type a hostname" became "run anything"</li>
+          <li class="on"><b>I</b> Information disclosure: passwords, keys, the flag</li>
+          <li class="on"><b>R</b> Repudiation: the app never logged who did it</li>
         </ul>
-        <p><strong>The one-line fix</strong>:</p>
-        <pre class="code"><span class="ln">subprocess.run([<span class="str">"ping"</span>, <span class="str">"-c"</span>, <span class="str">"1"</span>, host])   <span class="cm"># no shell, plus an allowlist</span></span></pre>
+        <p class="label">The one-line fix</p>
+        <pre class="code"><span class="ln">subprocess.run([<span class="str">"ping"</span>, <span class="str">"-c"</span>, <span class="str">"1"</span>, host])</span></pre>
+        <p class="muted small">No shell, plus an allowlist on <code>host</code>.</p>
       </section>
 
-      <div class="challenge-footer">
-        <button class="btn" type="button" id="reset-progress">Reset progress</button>
-        <span class="muted small">Progress is saved in this browser only.</span>
-      </div>
+      <p class="reset-row"><button class="linkish" type="button" id="reset-progress">Reset progress</button> <span class="muted">· saved in this browser only</span></p>
     </div>
   </section>
 
-  <!-- 2. Watch it happen -->
+  <!-- Watch it happen -->
   <section class="window" id="watch" aria-labelledby="watch-title" tabindex="-1">
-    <div class="titlebar"><p class="titlebar-text">watch_it_happen.avi</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+    <div class="titlebar"><h2 class="titlebar-text" id="watch-title">Watch it happen</h2><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
     <div class="window-body">
-      <h2 id="watch-title">Watch it happen</h2>
-      <p>Stuck, or projecting this for the room? Pick an input and watch it travel from the form, through the server code, into the shell.</p>
+      <p class="muted">Pick an input, press Play, and follow it from the form to the shell.</p>
 
       <div class="watch-controls">
         <div class="watch-input-row">
           <label class="ctl">
-            <span class="ctl-label">Preset</span>
+            <span class="label">Preset</span>
             <select class="field" id="watch-preset"></select>
           </label>
-          <label class="ctl grow">
-            <span class="ctl-label">Host (or type your own)</span>
+          <label class="ctl">
+            <span class="label">Or type your own</span>
             <input class="field" id="watch-host" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           </label>
         </div>
@@ -165,9 +145,9 @@
           </fieldset>
           <div class="transport" role="group" aria-label="Playback">
             <button class="btn btn-primary" type="button" id="watch-play">▶ Play</button>
-            <button class="btn" type="button" id="watch-step">Step ⏭</button>
+            <button class="btn" type="button" id="watch-step">Step</button>
             <button class="btn" type="button" id="watch-reset">Reset</button>
-            <label class="speed"><span class="ctl-label">Speed</span>
+            <label class="speed"><span class="sr-only">Speed</span>
               <select class="field" id="watch-speed">
                 <option value="0.5">0.5×</option>
                 <option value="1" selected>1×</option>
@@ -185,140 +165,94 @@
       </div>
 
       <div class="watch-grid">
-        <div class="window inner-window w-site">
-          <div class="titlebar"><p class="titlebar-text">1 · the website</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-          <div class="window-body site">
-            <span class="site-label">Enter a host to ping:</span>
-            <div class="mock-input-row">
-              <div class="field mock-input" id="w-site-input" aria-hidden="true"></div>
-              <span class="btn mock-btn" id="w-site-btn" aria-hidden="true">Ping</span>
-            </div>
-            <p class="site-label">Server response:</p>
-            <pre class="response-body" id="w-site-response">(waiting)</pre>
+        <div class="panel w-site">
+          <p class="panel-label">1 · Website</p>
+          <div class="mock-input-row">
+            <div class="field mock-input" id="w-site-input" aria-hidden="true"></div>
+            <span class="btn mock-btn" id="w-site-btn" aria-hidden="true">Ping</span>
           </div>
+          <pre class="response-body" id="w-site-response">(waiting)</pre>
         </div>
 
-        <div class="window inner-window w-net">
-          <div class="titlebar"><p class="titlebar-text">2 · the network</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-          <div class="window-body">
-            <div class="lane" id="w-lane">
-              <span class="node">📱<small>browser</small></span>
-              <div class="wire"><span class="packet" id="w-packet" hidden></span></div>
-              <span class="node">🖥️<small>server</small></span>
-            </div>
-            <code class="request-line" id="w-request">(no request yet)</code>
+        <div class="panel w-net">
+          <p class="panel-label">2 · Network</p>
+          <div class="lane" id="w-lane">
+            <span class="node">browser</span>
+            <div class="wire"><span class="packet" id="w-packet" hidden></span></div>
+            <span class="node">server</span>
           </div>
+          <code class="request-line" id="w-request">(no request yet)</code>
         </div>
 
-        <div class="window inner-window w-code">
-          <div class="titlebar"><p class="titlebar-text">3 · the server code</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-          <div class="window-body">
-            <pre class="code" id="w-code"></pre>
-            <p class="site-label" id="w-built-label">What the server builds:</p>
-            <div class="built" id="w-built" aria-live="off"></div>
-          </div>
+        <div class="panel w-code">
+          <p class="panel-label">3 · Server code</p>
+          <pre class="code" id="w-code"></pre>
+          <p class="label" id="w-built-label">What the server builds</p>
+          <div class="built" id="w-built" aria-live="off"></div>
         </div>
 
-        <div class="window inner-window w-shell">
-          <div class="titlebar"><p class="titlebar-text">4 · the shell</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+        <div class="panel w-shell">
+          <p class="panel-label">4 · Shell</p>
           <div class="term watch-term" id="w-shell"><span class="t-line t-dim"># waiting for a command…</span></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. Why -->
-  <section class="window" aria-labelledby="why-title">
-    <div class="titlebar"><p class="titlebar-text">why.txt</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-    <div class="window-body">
+  <article class="prose">
+    <section aria-labelledby="why-title">
       <h2 id="why-title">Why this works</h2>
-      <div class="pane prose">
-        <p>The shell can't tell <strong>data</strong> from <strong>code</strong>. The server meant to build one command, <code>ping -c 1 &lt;some host&gt;</code>. What it actually built was a string, and a shell reads a string like a tiny program. Characters like <code>;</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>|</code>, <code>$( )</code> and backticks are <em>instructions</em> to the shell: "then run this", "and if that worked, run this", "run this first and paste the result in".</p>
-        <p>So when you typed <code>8.8.8.8; whoami</code>, the server didn't see "a weird hostname". It saw two commands, and it ran both.</p>
-        <p>If this smells familiar, it's because it's the <strong>exact same bug as SQL injection</strong>. There, user text gets glued into a SQL query and the database runs it. Here, user text gets glued into a shell command and the OS runs it. Different interpreter, same mistake: mixing untrusted data into code.</p>
-        <p class="muted">Bonus: real apps don't even need to show you the output. <code>$(whoami).com</code> makes the server look up <code>www-data.com</code>, and an attacker who runs a DNS server can read that lookup. That's called "blind" injection.</p>
-      </div>
-    </div>
-  </section>
+      <p>The shell can't tell <strong>data</strong> from <strong>code</strong>. The server meant to run one command, <code>ping -c 1 &lt;host&gt;</code>. What it actually built was a string, and a shell reads a string like a tiny program. To the shell, <code>;</code> <code>&amp;&amp;</code> <code>||</code> <code>|</code> <code>$( )</code> and backticks are instructions, not text.</p>
+      <p>So <code>8.8.8.8; whoami</code> isn't a weird hostname. It's two commands, and the shell runs both.</p>
+      <p>It's the <strong>same bug as SQL injection</strong>. There, user text gets glued into a SQL query and the database runs it. Here it gets glued into a shell command and the OS runs it.</p>
+      <p class="muted">Real apps don't even need to show you the output. <code>$(whoami).com</code> makes the server look up <code>www-data.com</code>, and an attacker who runs that DNS server sees the lookup. That's "blind" injection.</p>
+    </section>
 
-  <!-- 4. How bad -->
-  <section class="window" aria-labelledby="bad-title">
-    <div class="titlebar"><p class="titlebar-text">how_bad.exe</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-    <div class="window-body">
+    <section aria-labelledby="bad-title">
       <h2 id="bad-title">How bad is it?</h2>
-      <p>Bad. Command injection is a straight line from "a text box" to "your whole server". Here's the chain you just walked, tagged with <a href="https://en.wikipedia.org/wiki/STRIDE_model">STRIDE</a> letters:</p>
+      <p>It's a straight line from "a text box" to "your server". Each step is tagged with its <a href="https://en.wikipedia.org/wiki/STRIDE_model">STRIDE</a> letter.</p>
       <ol class="chain">
-        <li class="pane"><span class="chain-step">1 · Find</span><p>Notice a feature that probably runs a command (ping, file convert, "check DNS"). Poke it with <code>;</code> and see what happens.</p><span class="stride-tag" title="Tampering">T</span></li>
-        <li class="pane"><span class="chain-step">2 · Execute</span><p>Your text is now running as the web server's user. You picked the program, not the developer.</p><span class="stride-tag" title="Elevation of privilege">E</span></li>
-        <li class="pane"><span class="chain-step">3 · Escalate</span><p>Read <code>config.py</code>: database passwords, API keys. Now you can log into things the server can reach.</p><span class="stride-tag" title="Information disclosure">I</span></li>
-        <li class="pane"><span class="chain-step">4 · Steal</span><p>Dump the data and leave. The app logged "pinged!" and nothing else, so nobody can prove who did it.</p><span class="stride-tag" title="Repudiation">R</span></li>
+        <li><b class="tag" title="Tampering">T</b><div><strong>Find.</strong> Spot a feature that probably runs a command, and poke it with <code>;</code>.</div></li>
+        <li><b class="tag" title="Elevation of privilege">E</b><div><strong>Execute.</strong> Your text now runs as the web server's user. You pick the program, not the developer.</div></li>
+        <li><b class="tag" title="Information disclosure">I</b><div><strong>Escalate.</strong> Read <code>config.py</code> for database passwords and API keys, then log into whatever they unlock.</div></li>
+        <li><b class="tag" title="Repudiation">R</b><div><strong>Steal.</strong> Dump the data and leave. The app only logged "pinged!", so nobody can prove who did it.</div></li>
       </ol>
-      <p class="stride-legend muted"><b>T</b> Tampering · <b>E</b> Elevation of privilege · <b>I</b> Information disclosure · <b>R</b> Repudiation</p>
-    </div>
-  </section>
+    </section>
 
-  <!-- 5. Fix -->
-  <section class="window" aria-labelledby="fix-title">
-    <div class="titlebar"><p class="titlebar-text">fix_it.bat</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-    <div class="window-body">
+    <section aria-labelledby="fix-title">
       <h2 id="fix-title">How to fix it</h2>
       <ol class="fix-list">
-        <li class="pane">
-          <h3>1. Don't call a shell</h3>
-          <p>Ban <code>os.system</code>, <code>shell=True</code>, backticks, <code>exec()</code> with a string. If there's no shell, there's nobody to read your <code>;</code>.</p>
-        </li>
-        <li class="pane">
-          <h3>2. Pass a list of arguments</h3>
-          <p>Each list item is exactly one argument. The whole input stays <em>one</em> argument, no matter what's in it:</p>
-          <pre class="code"><span class="ln"><span class="cm"># before</span></span><span class="ln">os.system(<span class="str">"ping -c 1 "</span> <span class="bad-op">+</span> host)</span><span class="ln"> </span><span class="ln"><span class="cm"># after</span></span><span class="ln">subprocess.run([<span class="str">"ping"</span>, <span class="str">"-c"</span>, <span class="str">"1"</span>, <span class="good-op">host</span>])</span></pre>
-          <p class="muted">Feed it <code>8.8.8.8; whoami</code> and ping just says <code>unknown host 8.8.8.8; whoami</code>. Hilarious, harmless.</p>
-        </li>
-        <li class="pane">
-          <h3>3. Validate with an allowlist</h3>
-          <p>Say what <em>is</em> allowed (letters, digits, dots, dashes, starts with a letter or digit) and reject everything else. Don't try to list what's bad. Mission 6 showed a blocklist dies the moment someone types <code>&amp;&amp;</code> instead of <code>;</code>.</p>
-          <pre class="code"><span class="ln">HOST_RE = re.compile(<span class="str">r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$"</span>)</span><span class="ln"><span class="kw">if not</span> HOST_RE.fullmatch(host):</span><span class="ln">    abort(<span class="str">400</span>, <span class="str">"invalid host"</span>)</span></pre>
-          <p class="muted">Requiring a letter or digit up front also blocks <code>-</code> tricks, where input like <code>-f</code> gets read as a ping option.</p>
-        </li>
-        <li class="pane">
-          <h3>4. Run as a low-privilege user</h3>
-          <p>Our server ran as <code>www-data</code>, which is why <code>/root</code> and <code>/etc/shadow</code> said "Permission denied". Give the app the fewest permissions it can work with, and keep secrets out of files it can read.</p>
-        </li>
-        <li class="pane">
-          <h3>5. Log everything</h3>
-          <p>Log every request with who sent it, and alert on weird characters in fields that should be boring. That way, when something does go wrong, you can answer "who, when, what". That's the <b>R</b> in STRIDE.</p>
-        </li>
+        <li><strong>Don't call a shell.</strong> No <code>os.system</code>, no <code>shell=True</code>. No shell means nobody reads your <code>;</code>.</li>
+        <li><strong>Pass a list of arguments.</strong> Each item is exactly one argument, so the whole input stays one argument:
+          <pre class="code"><span class="ln"><span class="cm"># before</span></span><span class="ln">os.system(<span class="str">"ping -c 1 "</span> <span class="bad-op">+</span> host)</span><span class="ln"><span class="cm"># after</span></span><span class="ln">subprocess.run([<span class="str">"ping"</span>, <span class="str">"-c"</span>, <span class="str">"1"</span>, <span class="good-op">host</span>])</span></pre>
+          Now <code>8.8.8.8; whoami</code> just gets you <code>unknown host 8.8.8.8; whoami</code>.</li>
+        <li><strong>Validate with an allowlist.</strong> Say what <em>is</em> allowed (letters, digits, dots, dashes) and reject the rest. Blocklists fail: mission 6 got around a <code>;</code> ban with <code>&amp;&amp;</code>.
+          <pre class="code"><span class="ln">HOST_RE = re.compile(<span class="str">r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$"</span>)</span></pre></li>
+        <li><strong>Run as a low-privilege user.</strong> That's why <code>/root</code> said "Permission denied". Keep secrets out of files the app can read.</li>
+        <li><strong>Log everything.</strong> Who sent what, and when, so you can answer the <b>R</b> in STRIDE.</li>
       </ol>
-    </div>
-  </section>
+    </section>
 
-  <!-- 6. Ethics -->
-  <section class="window" aria-labelledby="ethics-title">
-    <div class="titlebar"><p class="titlebar-text">read_me_first.txt</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
-    <div class="window-body">
-      <div class="pane ethics">
-        <h2 id="ethics-title">⚠️ Ethics check</h2>
-        <p><strong>Only ever test systems you own, or have written permission to test.</strong> Typing <code>; whoami</code> into a real website you don't own is illegal in most places (in the US, think Computer Fraud and Abuse Act) and will get you in real trouble at school, too.</p>
-        <p>Everything on this page is simulated. There is no server. Every "file" and every "command output" is fake text in this page's JavaScript. Want to practice for real? Try legal playgrounds like <a href="https://picoctf.org/">picoCTF</a> or <a href="https://overthewire.org/wargames/">OverTheWire</a>.</p>
-      </div>
-    </div>
-  </section>
+    <section class="callout callout-ethics" aria-labelledby="ethics-title">
+      <h2 id="ethics-title">Ethics</h2>
+      <p><strong>Only test systems you own or have written permission to test.</strong> Trying this on a real site is illegal and will get you in trouble. Everything on this page is simulated. For legal practice, try <a href="https://picoctf.org/">picoCTF</a> or <a href="https://overthewire.org/wargames/">OverTheWire</a>.</p>
+    </section>
+  </article>
 </main>
 
-<footer class="taskbar">
-  <a class="btn btn-small start" href="https://vcsdclub.org/">⊞ vcsdclub.org</a>
+<footer class="site-footer">
+  <a href="https://vcsdclub.org/">← vcsdclub.org</a>
   <a href="/">More demos</a>
-  <span class="spacer"></span>
-  <span class="clock" aria-hidden="true">C:\RCE&gt;_</span>
 </footer>
 
 <dialog class="window win-dialog" id="win-dialog" aria-labelledby="win-title">
-  <div class="titlebar"><p class="titlebar-text">mission_complete.wav</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
+  <div class="titlebar"><p class="titlebar-text">Mission complete</p><span class="titlebar-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span></div>
   <div class="window-body">
     <div class="sparkles" aria-hidden="true"></div>
     <p class="win-big" id="win-title"></p>
     <p id="win-text"></p>
     <p class="win-flag" id="win-flag" hidden></p>
-    <form method="dialog"><button class="btn btn-big btn-primary" id="win-next" value="next">Next mission ▸</button></form>
+    <form method="dialog"><button class="btn btn-primary" id="win-next" value="next">Next mission</button></form>
   </div>
 </dialog>
 

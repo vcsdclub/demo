@@ -102,7 +102,7 @@ export function initChallenge(root = document) {
   const ui = {
     track: $('mission-track'), card: $('mission-card'), num: $('mission-num'), title: $('mission-title'),
     goal: $('mission-goal'), warning: $('mission-warning'), tricks: $('trick-progress'), hints: $('hints'),
-    race: $('race-banner'), filterBadge: $('filter-badge'), form: $('challenge-form'), host: $('challenge-host'),
+    race: $('race-banner'), filterBadge: $('filter-badge'), modeRow: $('challenge-mode-row'), form: $('challenge-form'), host: $('challenge-host'),
     clear: $('challenge-clear'), chips: $('idea-chips'), response: $('challenge-response'), term: $('challenge-term'),
     code: $('challenge-code'), recap: $('recap'), reset: $('reset-progress'),
     dialog: $('win-dialog'), winTitle: $('win-title'), winText: $('win-text'), winFlag: $('win-flag'), winNext: $('win-next'),
@@ -128,22 +128,23 @@ export function initChallenge(root = document) {
   function render() {
     const mission = current();
     ui.track.replaceChildren(...MISSIONS.map((m, i) => {
-      const li = el('li', i < state.done ? 'done' : i === state.done ? 'current' : '', i < state.done ? '✓' : String(i + 1));
+      const li = el('li', i < state.done ? 'done' : i === state.done ? 'current' : '');
       li.setAttribute('aria-label', `Mission ${i + 1}: ${m.title}, ${i < state.done ? 'complete' : i === state.done ? 'current' : 'locked'}`);
       if (i === state.done) li.setAttribute('aria-current', 'step');
       return li;
     }));
 
     ui.race.hidden = state.done < 5;
+    ui.modeRow.hidden = state.done < 6;
     ui.recap.hidden = !!mission;
     const filter = filterOn() && mode === 'vulnerable';
     ui.filterBadge.hidden = !filter;
     renderCode(ui.code, mode === 'fixed' ? 'fixed' : filter ? 'filtered' : 'vulnerable');
 
     if (!mission) {
-      ui.num.textContent = 'All 7 missions complete';
-      ui.title.textContent = 'You win. 🏆';
-      ui.goal.textContent = 'Scroll down for your mission report, or keep poking the server for fun.';
+      ui.num.textContent = 'All 7 done';
+      ui.title.textContent = 'You win.';
+      ui.goal.textContent = 'Your mission report is below. Keep poking the server if you like.';
       ui.warning.hidden = true;
       ui.tricks.hidden = true;
       ui.hints.replaceChildren();
@@ -156,7 +157,7 @@ export function initChallenge(root = document) {
     const wrongMode = mission.id === 'fixed' ? mode !== 'fixed' : mode === 'fixed' && mission.id !== 'normal';
     ui.warning.hidden = !wrongMode;
     ui.warning.textContent = mission.id === 'fixed'
-      ? 'Flip the server code toggle to Fixed first.'
+      ? 'Switch the server code to Fixed (above the box) first.'
       : 'Heads up: you\'re attacking the Fixed server. None of these tricks will work there. Switch back to Vulnerable.';
 
     ui.tricks.hidden = mission.id !== 'fixed';
@@ -170,7 +171,7 @@ export function initChallenge(root = document) {
     const shown = state.hints[mission.id] ?? 0;
     const nodes = mission.hints.slice(0, shown).map((h, i) => el('p', 'hint-text', `Hint ${i + 1}: ${h}`));
     if (shown < mission.hints.length) {
-      const btn = el('button', 'btn hint-btn', shown ? '💡 Still stuck? Show hint 2 (nearly the answer)' : '💡 Show a hint');
+      const btn = el('button', 'btn btn-small hint-btn', shown ? 'Still stuck? Hint 2' : 'Show a hint');
       btn.type = 'button';
       btn.addEventListener('click', () => {
         state.hints[mission.id] = shown + 1;
@@ -213,7 +214,7 @@ export function initChallenge(root = document) {
     ui.winText.textContent = mission.message;
     ui.winFlag.hidden = !mission.showFlag;
     ui.winFlag.textContent = FLAG;
-    ui.winNext.textContent = index === MISSIONS.length - 1 ? 'See my mission report ▸' : 'Next mission ▸';
+    ui.winNext.textContent = index === MISSIONS.length - 1 ? 'See my mission report' : 'Next mission';
     burst(ui.dialog.querySelector('.sparkles'));
     if (typeof ui.dialog.showModal === 'function') ui.dialog.showModal();
     else ui.dialog.setAttribute('open', '');
@@ -301,10 +302,12 @@ export function initChallenge(root = document) {
     if (!window.confirm('Reset all mission progress?')) return;
     state = freshState();
     save();
-    ui.term.replaceChildren(el('span', 't-line t-dim', '# progress reset. Fresh server, same bug.'));
+    ui.term.replaceChildren(el('span', 't-line t-dim', '# progress reset'));
     ui.response.textContent = '(nothing yet)';
     ui.response.classList.remove('is-error');
     ui.host.value = '';
+    mode = 'vulnerable';
+    root.querySelector('input[name="challenge-mode"][value="vulnerable"]').checked = true;
     render();
   });
 
