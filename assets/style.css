@@ -197,3 +197,6 @@ pre.code .good-op { background: #d3f5dc; color: #064d1f; font-weight: 700; paddi
 .demo-card strong { font: 700 19px/1.3 var(--font-body); }
 .demo-card.soon { color: var(--ink-soft); background: #ececec; }
 .demo-card .badge { justify-self: start; }
+.theme-year { margin-top: 24px; }
+.theme-year h2 { font-size: clamp(26px, 6vw, 32px); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.theme-year .year { font: 600 13px/1 var(--font-body); letter-spacing: 0.6px; text-transform: uppercase; color: var(--ink-soft); }
